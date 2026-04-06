@@ -1,0 +1,19 @@
+replicaCount: 1
+
+image:
+  repository: 293666282872.dkr.ecr.eu-north-1.amazonaws.com/aiops-quality-project
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+env:
+  modelVersion: "0.1.0"
+  driftThreshold: "0.8"
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/path: "/metrics"
+  prometheus.io/port: "8000"

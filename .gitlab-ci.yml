@@ -1,0 +1,38 @@
+stages:
+  - train
+  - build
+  - deploy
+
+variables:
+  IMAGE_TAG: $CI_COMMIT_SHORT_SHA
+
+retrain-model:
+  stage: train
+  image: python:3.11-slim
+  script:
+    - pip install --no-cache-dir -r requirements.txt
+    - python model/train.py
+  artifacts:
+    paths:
+      - model/model.pkl
+  when: manual
+
+build-image:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:$IMAGE_TAG .
+    - docker push $CI_REGISTRY_IMAGE:$IMAGE_TAG
+  needs:
+    - retrain-model
+
+update-helm-chart:
+  stage: deploy
+  image: alpine:3.20
+  script:
+    - sed -i "s/tag: \".*\"/tag: \"$IMAGE_TAG\"/" helm/values.yaml
+    - echo "Helm chart updated with image tag $IMAGE_TAG"
+  needs:
+    - build-image

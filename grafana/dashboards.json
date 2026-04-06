@@ -1,0 +1,37 @@
+{
+  "title": "AIOps Quality Project",
+  "panels": [
+    {
+      "title": "Requests per minute",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(inference_requests_total[1m])) * 60",
+          "legendFormat": "rpm"
+        }
+      ]
+    },
+    {
+      "title": "Inference latency p95",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(inference_latency_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p95"
+        }
+      ]
+    },
+    {
+      "title": "Drift alerts",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "increase(drift_detected_total[5m])",
+          "legendFormat": "drift"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}
